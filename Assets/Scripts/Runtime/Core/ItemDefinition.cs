@@ -42,6 +42,10 @@ namespace Fungiiiii.Inventory
         [SerializeField]
         private GameObject heldPrefab;
 
+        [Tooltip("Optional: what the item fires, taken from the inventory; its count shows on the item's slot.")]
+        [SerializeField]
+        private ItemDefinition ammunition;
+
         public string Id => id;
 
         public string NameKey => nameKey;
@@ -61,6 +65,9 @@ namespace Fungiiiii.Inventory
 
         /// <summary>Null when the item does nothing in hand.</summary>
         public GameObject HeldPrefab => heldPrefab;
+
+        /// <summary>What the item fires; null when it fires nothing.</summary>
+        public ItemDefinition Ammunition => ammunition;
 
         /// <summary>An item that exists only at runtime, for tests and the prototype benches.</summary>
         public static ItemDefinition Create(string id, Color color, int maxStackSize, string nameKey = null)
