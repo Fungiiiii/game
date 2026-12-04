@@ -192,3 +192,4 @@ Lancés en batch sur le PC de Hugo (Unity 6000.3.21f1), le 21/11.
 ## Modifié par
 
 - [boucle-playtest](./boucle-playtest.md) — Champonge sauvages dans la brume, qui vont boire aux fougères mouillées ; aspect mouillé partagé avec le compagnon (`WetLook`).
+- [playtest-retours-boussole](./playtest-retours-boussole.md) — le Champonge ne traverse plus les troncs ni les rochers : il s'arrête contre eux et glisse sur le côté.

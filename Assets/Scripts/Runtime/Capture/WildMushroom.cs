@@ -22,8 +22,14 @@ namespace Fungiiiii.Capture
     /// uneven ground, <see cref="EnableSoak"/> sends it to drink at the water ferns while
     /// calm (<see cref="WildSoak"/>), and <see cref="EnableHealth"/> lets the slingshot fell it.
     /// </summary>
-    internal sealed class WildMushroom : MonoBehaviour
+    internal sealed class WildMushroom : MonoBehaviour, IWalker
     {
+        /// <summary>Half the width of the placeholder's cap.</summary>
+        private const float PrimitiveWalkRadius = 0.4f;
+
+        /// <summary>How high above its feet a step is tested against trunks and rocks, in metres.</summary>
+        private const float WalkLift = 0.3f;
+
         private static readonly Color IdleColor = new Color(0.45f, 0.45f, 0.55f);
         private static readonly Color AlertColor = new Color(1f, 0.75f, 0.1f);
         private static readonly Color FleeColor = new Color(0.95f, 0.12f, 0.08f);
@@ -57,6 +63,9 @@ namespace Fungiiiii.Capture
         private Material markerMaterial;
         private Material stemMaterial;
         private Collider[] colliders;
+
+        /// <summary>How wide it is from its middle, for the trunks and rocks it walks around.</summary>
+        private float walkRadius = PrimitiveWalkRadius;
         private Vector3? threatPoint;
         private bool isHeld;
         private bool isCaught;
@@ -372,7 +381,13 @@ namespace Fungiiiii.Capture
                 }
                 else if (wander != null)
                 {
-                    MoveTo(wander.Step(transform.position, Time.deltaTime));
+                    // Stuck against a trunk, it turns to another point instead of pushing on.
+                    var from = transform.position;
+                    var wanted = wander.Step(from, Time.deltaTime);
+                    if (MoveTo(wanted) && NetImpact.HorizontalDistance(from, transform.position) < 0.5f * NetImpact.HorizontalDistance(from, wanted))
+                    {
+                        wander.Restart();
+                    }
                 }
             }
 
@@ -457,10 +472,12 @@ namespace Fungiiiii.Capture
             MoveTo(transform.position + away.normalized * (fleeSpeed * Time.deltaTime));
         }
 
-        private void MoveTo(Vector3 position)
+        /// <returns>True when a trunk or a rock stood in the way.</returns>
+        private bool MoveTo(Vector3 position)
         {
             position.x = Mathf.Clamp(position.x, arena.xMin, arena.xMax);
             position.z = Mathf.Clamp(position.z, arena.yMin, arena.yMax);
+            position = WalkObstacles.Limit(transform.position, position, walkRadius, WalkLift, transform, out var blocked);
             position = OnGround(position);
 
             // A model shows which way it goes; the round primitive body does not need to.
@@ -472,6 +489,7 @@ namespace Fungiiiii.Capture
             }
 
             transform.position = position;
+            return blocked;
         }
 
         private Vector3 OnGround(Vector3 position)
@@ -553,6 +571,7 @@ namespace Fungiiiii.Capture
             body.center = bounds.center - transform.position;
             body.radius = Mathf.Max(0.05f, Mathf.Max(bounds.extents.x, bounds.extents.z));
             body.height = Mathf.Max(body.radius * 2f, bounds.size.y);
+            walkRadius = body.radius;
 
             markerMaterial = Primitives.CreateMaterial("Wild Mushroom State Marker", IdleColor);
             var markerDiameter = body.radius * 2.6f;
