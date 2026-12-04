@@ -20,3 +20,4 @@ MonoBehaviour:
   color: {r: 0.70980394, g: 0.43529412, b: 0.2627451, a: 1}
   maxStackSize: 1
   heldPrefab: {fileID: 0}
+  ammunition: {fileID: 11400000, guid: 0da1fb3a79d342c182319cc92a4aaa84, type: 2}

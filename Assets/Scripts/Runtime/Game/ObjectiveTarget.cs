@@ -40,6 +40,12 @@ namespace Fungiiiii.Game
             inventory = playerInventory ?? throw new ArgumentNullException(nameof(playerInventory));
         }
 
+        /// <summary>Where the Champimaison stands, or null before the seed is planted.</summary>
+        public Vector3? Home()
+        {
+            return moleHoles.IsPlanted ? moleHoles.Champimaison.transform.position : (Vector3?)null;
+        }
+
         /// <summary>Where to go now, or null when nowhere in particular.</summary>
         public Vector3? Current()
         {

@@ -399,3 +399,5 @@ Corrigé à ce moment-là, sans changer ce que les tests exigent :
 - Placeholders pour tous les nouveaux modèles et icônes.
 
 ## Modifié par
+
+- [playtest-retours-boussole](./playtest-retours-boussole.md) — maison sur la boussole, nombre de cailloux sur la case du lance-pierre, « Plante la graine dans un trou de terre ».

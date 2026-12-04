@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using Fungiiiii.Capture;
 using Fungiiiii.Gathering;
+using Fungiiiii.Inventory;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -95,6 +96,32 @@ namespace Fungiiiii.Tests.PlayMode
             // Soaked through, it drips as the fern did.
             yield return WaitUntil(() => mushroom.IsDripping, 6f);
             Assert.That(mushroom.IsDripping, Is.True, "No drop falls from the soaked Champonge.");
+        }
+
+        [UnityTest]
+        public IEnumerator TheSlingshotSlot_ShowsThePebblesLeft_InDullRedAtNone()
+        {
+            yield return Load();
+            var game = Bootstrap;
+            game.Inventory.AddToSlot(0, Pebble(game), 2);
+            PutInHand(game, Slingshot(game));
+            yield return null;
+            var ammo = game.Hotbar.View(0).Ammo;
+
+            Assert.That(ammo.IsShown, Is.True, "No pebble count on the slingshot's slot.");
+            Assert.That(ammo.Text, Is.EqualTo("2"));
+            Assert.That(ammo.ShowsEmpty, Is.False);
+            Assert.That(game.Hotbar.View(1).Ammo.IsShown, Is.False, "An empty slot shows a count.");
+
+            Assert.That(game.Slingshot.TryShoot(game.ViewCamera.transform.position, Vector3.forward), Is.True);
+            Assert.That(ammo.Text, Is.EqualTo("1"), "The count did not drop with the shot.");
+
+            game.Inventory.Remove(Pebble(game).Id, 1);
+            Assert.That(ammo.Text, Is.EqualTo("0"));
+            Assert.That(ammo.ShowsEmpty, Is.True, "No pebble left, the count is not dull red.");
+
+            game.Inventory.AddToSlot(InventoryLayout.Standard.QuickBarFirstSlot + 1, Pebble(game), 3);
+            Assert.That(game.Hotbar.View(1).Ammo.IsShown, Is.False, "The pebbles themselves show an ammunition count.");
         }
 
         [UnityTest]

@@ -23,6 +23,10 @@ namespace Fungiiiii.UI
         [SerializeField]
         private Text quantity;
 
+        [Tooltip("For a weapon, how many of what it fires the inventory holds.")]
+        [SerializeField]
+        private AmmoCount ammo;
+
         [Tooltip("How far the selected plank rises, in canvas units.")]
         [SerializeField, Min(0f)]
         private float selectedRise = 12f;
@@ -47,10 +51,15 @@ namespace Fungiiiii.UI
             Apply();
         }
 
-        public void Show(InventorySlot slot)
+        /// <summary>How many of what the item fires: nothing shows for an item that fires nothing.</summary>
+        public AmmoCount Ammo => ammo;
+
+        /// <param name="inventory">Where a weapon's ammunition is counted.</param>
+        public void Show(InventorySlot slot, PlayerInventory inventory)
         {
             item.Show(slot.Item);
             quantity.text = StackLabel.For(slot.Quantity);
+            ammo.Show(slot.Item, inventory);
         }
 
         public void Animate(float step)

@@ -61,6 +61,9 @@ namespace Fungiiiii.UI
         /// <summary>The name of the item in hand, above the planks.</summary>
         public HeldItemName HeldItemName => heldItemName;
 
+        /// <summary>The plank at <paramref name="position"/>, from the left.</summary>
+        public HotbarSlot View(int position) => views[position];
+
         /// <param name="playerInventory">The inventory whose slots the bar shows.</param>
         /// <param name="first">Index of the bar's first slot in the inventory.</param>
         /// <param name="count">Number of slots in the bar.</param>
@@ -175,7 +178,7 @@ namespace Fungiiiii.UI
         {
             for (var index = 0; index < views.Length; index++)
             {
-                views[index].Show(inventory.GetSlot(firstSlot + index));
+                views[index].Show(inventory.GetSlot(firstSlot + index), inventory);
             }
         }
     }

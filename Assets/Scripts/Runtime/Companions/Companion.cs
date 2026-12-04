@@ -5,6 +5,7 @@ using Fungiiiii.Gathering;
 using Fungiiiii.Interaction;
 using Fungiiiii.Inventory;
 using Fungiiiii.Outlines;
+using Fungiiiii.Runtime.World;
 using Fungiiiii.UI;
 using UnityEngine;
 
@@ -17,15 +18,22 @@ namespace Fungiiiii.Companions
     /// wet as it fills: darker, with a light sheen, as the water fern.
     /// A short press of E squeezes it for what it carries; holding E takes it back.
     /// </summary>
-    internal sealed class Companion : MonoBehaviour, IInteractable, IHoldInteractable
+    internal sealed class Companion : MonoBehaviour, IInteractable, IHoldInteractable, IWalker
     {
         private const float AimHeight = 0.3f;
+
+        /// <summary>How high above its feet a step is tested against trunks and rocks, in metres.</summary>
+        private const float WalkLift = 0.3f;
+
+        private const float MinWalkRadius = 0.1f;
+        private const float MaxWalkRadius = 0.5f;
 
         /// <summary>The key to press floats this far above the top of the model.</summary>
         private const float PromptAboveTop = 0.25f;
 
         private CompanionDefinition definition;
         private CompanionBrain brain;
+        private float walkRadius;
         private Transform player;
         private Transform view;
         private Func<Vector3, float> groundHeight;
@@ -106,6 +114,13 @@ namespace Fungiiiii.Companions
             var position = transform.position;
             var step = brain.Step(position, player.position, view.forward, sources, deltaTime);
             var next = step.Position;
+
+            // Catching up puts it behind the player at once: only a walk meets the trunks.
+            if (!step.CaughtUp)
+            {
+                next = WalkObstacles.Limit(position, next, WalkRadius, WalkLift, transform, out _);
+            }
+
             next.y = groundHeight(next);
             transform.position = next;
 
@@ -196,6 +211,21 @@ namespace Fungiiiii.Companions
                     ? Mathf.Max(target, shownFullness - Time.deltaTime / definition.DrySeconds)
                     : target;
             wetLook.Show(shown);
+        }
+
+        /// <summary>How wide it is from its middle, for the trunks and rocks it walks around; measured once.</summary>
+        private float WalkRadius
+        {
+            get
+            {
+                if (walkRadius <= 0f)
+                {
+                    var extents = ModelBounds().extents;
+                    walkRadius = Mathf.Clamp(Mathf.Max(extents.x, extents.z), MinWalkRadius, MaxWalkRadius);
+                }
+
+                return walkRadius;
+            }
         }
 
         private Bounds ModelBounds()

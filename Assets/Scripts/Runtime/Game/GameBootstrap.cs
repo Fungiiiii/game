@@ -373,7 +373,7 @@ namespace Fungiiiii.Game
             objectives = new GameObjectives(Inventory, moleHoles);
             objectiveHud.Bind(() => ObjectiveRules.KeyFor(objectives.Current), Tracker, Inventory);
             objectiveTarget = new ObjectiveTarget(objectives, player.transform, seed.transform, moleHoles, refillingPlants.Plants, Inventory);
-            compass.Bind(firstPersonCamera, objectiveTarget.Current);
+            compass.Bind(firstPersonCamera, objectiveTarget.Current, objectiveTarget.Home);
             objectives.Changed += objectiveHud.ShowObjective;
 
             interactor = player.GetComponent<PlayerInteractor>();
@@ -392,6 +392,11 @@ namespace Fungiiiii.Game
             if (playerPrefab == null || netItem == null || staminaSettings == null || netSettings == null || slingshotItem == null || slingshotSettings == null)
             {
                 return "the player prefab, the net or slingshot item, or the stamina, net or slingshot settings are missing.";
+            }
+
+            if (slingshotItem.Ammunition == null)
+            {
+                return $"the {slingshotItem.name} item names no ammunition.";
             }
 
             if (playerPrefab.GetComponent<PlayerHands>() == null
@@ -613,7 +618,7 @@ namespace Fungiiiii.Game
                 playerController,
                 creatures.Mushrooms,
                 Inventory,
-                gathering.Pebbles.Item);
+                slingshotItem.Ammunition);
         }
 
         private void HandlePlanted(FungalHole champimaison)
