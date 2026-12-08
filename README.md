@@ -1,48 +1,67 @@
 # Fungiiiii
 
-**Unity 6.3 LTS · C# (.NET) · 3D · Blender for 3D assets**
+Fungiiiii est un jeu 3D. Le joueur explore une forêt, cueille des ressources et
+capture des champignons au filet. Avec ce qu'il récolte, il fait grandir un
+réseau fongique autour de sa Champimaison.
 
-Unity project. See [CLAUDE.md](./CLAUDE.md) for the development rules, and the
-[project documentation](https://fungiiiii.atlassian.net/wiki/spaces/docs/overview?homepageId=950451)
-on Atlassian.
+Le jeu est fait avec **Unity 6.3 LTS** et **C#**. Les modèles 3D sont créés
+dans **Blender**.
 
-## Setup — run once per clone
+## Installer le projet
 
-```bash
-./scripts/setup.sh
-```
+1. Installez **Unity Hub**, puis l'éditeur **6000.3.21f1**. Prenez exactement
+   cette version : c'est celle de `ProjectSettings/ProjectVersion.txt`.
+2. Installez **Git**, **Git LFS** et **jq**.
+3. Clonez le dépôt, puis lancez une seule fois :
 
-This enables the git hooks, Git LFS, and Unity's scene/prefab merge tool. Git
-never installs hooks on clone and never versions `.git/config` — by design, so
-that cloning a repository cannot execute code chosen by its author. There is no
-way to automate this away. The script reports what succeeded; re-run it after
-installing anything it flagged as missing.
+   ```bash
+   ./scripts/setup.sh
+   ```
 
-Skipping it is not a way around the rules: the same checks run in CI
-(`.github/workflows/conventions.yml`), where `--no-verify` has no effect. The
-local hooks only exist to give you the same answer faster.
+   Ce script active les hooks git, Git LFS et l'outil de fusion des scènes
+   Unity. Lisez ce qu'il affiche : il indique ce qui manque.
+4. Dans Unity Hub, ouvrez le dossier du dépôt avec *Add project from disk*.
 
-## Starting the Unity project
+## Lancer le jeu
 
-The Unity project does not exist yet. When creating it, follow
-[`docs/unity-init.md`](./docs/unity-init.md) — it covers the decisions that need
-an ADR first, the settings that must be right before the first commit, and the
-verification checklist.
+Ouvrez la scène `Assets/Scenes/Menu/MainMenu.unity`, puis cliquez sur *Play*.
+Le jeu démarre sur l'écran d'accueil.
 
-## Conventions
+Chaque fonctionnalité a aussi sa scène de test dans `Assets/Scenes/Prototype/`.
 
-- **Workflow:** [`docs/workflow.md`](./docs/workflow.md) — ticket, design note,
-  branch, rebase, tests, PR, review. Git commands:
-  [`docs/git-cheatsheet.md`](./docs/git-cheatsheet.md).
-- **Code is English.** Identifiers, comments, tests, log messages, asset names,
-  branches, commits. **Team docs are French**: `docs/` and PR descriptions.
-- **One doc per feature** in [`docs/features/`](./docs/features), with its
-  tests. Manual checks: [`docs/playbook-tests.md`](./docs/playbook-tests.md).
-- ADRs are no longer written; [`docs/adrs/`](./docs/adrs) is an archive.
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
-- **No player-facing string is hardcoded.** Everything the player reads goes
-  through the localization system.
-- Never work directly on `main` or `develop`. PRs target `develop`.
-- Linting catches bugs only — see [`docs/linting.md`](./docs/linting.md).
-- 3D assets ship as exported `.fbx`. `.blend` sources never enter this
-  repository — see [`docs/art-pipeline.md`](./docs/art-pipeline.md).
+## Contribuer
+
+Vous arrivez dans l'équipe ? Commencez par [`docs/demarrer.md`](./docs/demarrer.md).
+Cette page explique tout, du ticket jusqu'au merge.
+
+Les règles principales :
+
+- Chaque ticket a sa branche, créée depuis `develop`. On ne travaille jamais
+  directement sur `develop` ni sur `main`.
+- Une nouvelle fonctionnalité commence par une note de design. Joaquim et Hugo
+  la valident avant que le code commence.
+- Chaque fonctionnalité a sa doc dans [`docs/features/`](./docs/features). Elle
+  décrit ce que fait la fonctionnalité et comment la tester.
+- Le code est écrit en anglais. La documentation et les descriptions de PR sont
+  écrites en français.
+- Aucun texte vu par le joueur n'est écrit en dur dans le code. Il passe par le
+  système de traduction.
+- Les modèles 3D entrent dans le dépôt au format `.fbx`. Les fichiers `.blend`
+  restent sur la machine de l'artiste.
+- Les PR visent `develop`. Un autre développeur teste la branche dans Unity
+  avant de l'approuver.
+
+## Documentation
+
+| Sujet | Où le trouver |
+|---|---|
+| Premier ticket, pas à pas | [`docs/demarrer.md`](./docs/demarrer.md) |
+| Workflow de l'équipe | [`docs/workflow.md`](./docs/workflow.md) |
+| Commandes git | [`docs/git-cheatsheet.md`](./docs/git-cheatsheet.md) |
+| Tests manuels communs | [`docs/playbook-tests.md`](./docs/playbook-tests.md) |
+| Assets 3D | [`docs/art-pipeline.md`](./docs/art-pipeline.md) |
+| Création du projet Unity | [`docs/unity-init.md`](./docs/unity-init.md) |
+| Règles pour Claude | [`CLAUDE.md`](./CLAUDE.md) |
+| Documentation générale | [Confluence](https://fungiiiii.atlassian.net/wiki/spaces/docs/overview?homepageId=950451) |
+
+Les tâches sont suivies dans **ClickUp**.
